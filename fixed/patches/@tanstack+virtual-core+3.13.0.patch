@@ -1,0 +1,40 @@
+diff --git a/node_modules/@tanstack/virtual-core/dist/esm/index.js b/node_modules/@tanstack/virtual-core/dist/esm/index.js
+index 9eb9b24..8947c39 100644
+--- a/node_modules/@tanstack/virtual-core/dist/esm/index.js
++++ b/node_modules/@tanstack/virtual-core/dist/esm/index.js
+@@ -497,23 +497,30 @@ class Virtualizer {
+       return parseInt(indexStr, 10);
+     };
+     this._measureElement = (node, entry) => {
++      if (!node.isConnected) {
++        console.log('%c[FIX] _measureElement: BLOCKED disconnected node (data-index=' + node.getAttribute('data-index') + ', height=' + node.getBoundingClientRect().height + ')', 'color: orange; font-weight: bold');
++        this.observer.unobserve(node);
++        return;
++      }
+       const index = this.indexFromElement(node);
+       const item = this.measurementsCache[index];
+       if (!item) {
++        console.log('[_measureElement] no item at index', index, 'cacheLen=' + this.measurementsCache.length);
+         return;
+       }
+-      const key = item.key;
+-      const prevNode = this.elementsCache.get(key);
++      var key = item.key;
++      var prevNode = this.elementsCache.get(key);
+       if (prevNode !== node) {
++        console.log('[_measureElement] element swap for key', key);
+         if (prevNode) {
+           this.observer.unobserve(prevNode);
+         }
+         this.observer.observe(node);
+         this.elementsCache.set(key, node);
+       }
+-      if (node.isConnected) {
+-        this.resizeItem(index, this.options.measureElement(node, entry, this));
+-      }
++      var size = this.options.measureElement(node, entry, this);
++      console.log('[_measureElement] index=' + index + ' key=' + key + ' size=' + size);
++      this.resizeItem(index, size);
+     };
+     this.resizeItem = (index, size) => {
+       const item = this.measurementsCache[index];

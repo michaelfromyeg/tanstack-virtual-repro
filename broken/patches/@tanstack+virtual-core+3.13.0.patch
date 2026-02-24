@@ -1,0 +1,24 @@
+diff --git a/node_modules/@tanstack/virtual-core/dist/esm/index.js b/node_modules/@tanstack/virtual-core/dist/esm/index.js
+index 9eb9b24..a1b2c3d 100644
+--- a/node_modules/@tanstack/virtual-core/dist/esm/index.js
++++ b/node_modules/@tanstack/virtual-core/dist/esm/index.js
+@@ -497,14 +497,20 @@ class Virtualizer {
+       return parseInt(indexStr, 10);
+     };
+     this._measureElement = (node, entry) => {
++      if (!node.isConnected) {
++        console.log('%c[BUG] _measureElement called on DISCONNECTED node (data-index=' + node.getAttribute('data-index') + ', height=' + node.getBoundingClientRect().height + ')\n  — this will hijack the live element\'s observer!', 'color: red; font-weight: bold');
++      }
+       const index = this.indexFromElement(node);
+       const item = this.measurementsCache[index];
+       if (!item) {
++        console.log('[_measureElement] no item at index', index, 'cacheLen=' + this.measurementsCache.length);
+         return;
+       }
+       const key = item.key;
+       const prevNode = this.elementsCache.get(key);
+       if (prevNode !== node) {
++        console.log('[_measureElement] element swap for key', key);
+         if (prevNode) {
+           this.observer.unobserve(prevNode);
+         }
