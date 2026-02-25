@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd ./broken && npm install @tanstack/react-virtual@latest 2>&1)",
+      "Bash(npm install:*)",
+      "Bash(npx patch-package:*)"
+    ]
+  }
+}

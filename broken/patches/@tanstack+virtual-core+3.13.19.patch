@@ -1,8 +1,8 @@
 diff --git a/node_modules/@tanstack/virtual-core/dist/esm/index.js b/node_modules/@tanstack/virtual-core/dist/esm/index.js
-index 9eb9b24..eb0a99e 100644
+index 640a534..e87ff86 100644
 --- a/node_modules/@tanstack/virtual-core/dist/esm/index.js
 +++ b/node_modules/@tanstack/virtual-core/dist/esm/index.js
-@@ -497,14 +497,29 @@ class Virtualizer {
+@@ -557,14 +557,29 @@ class Virtualizer {
        return parseInt(indexStr, 10);
      };
      this._measureElement = (node, entry) => {
@@ -32,7 +32,7 @@ index 9eb9b24..eb0a99e 100644
          if (prevNode) {
            this.observer.unobserve(prevNode);
          }
-@@ -512,7 +527,12 @@ class Virtualizer {
+@@ -572,7 +587,12 @@ class Virtualizer {
          this.elementsCache.set(key, node);
        }
        if (node.isConnected) {
