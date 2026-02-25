@@ -1,8 +1,8 @@
 diff --git a/node_modules/@tanstack/virtual-core/dist/esm/index.js b/node_modules/@tanstack/virtual-core/dist/esm/index.js
-index 9eb9b24..d9fec0a 100644
+index 9eb9b24..eb0a99e 100644
 --- a/node_modules/@tanstack/virtual-core/dist/esm/index.js
 +++ b/node_modules/@tanstack/virtual-core/dist/esm/index.js
-@@ -497,14 +497,25 @@ class Virtualizer {
+@@ -497,14 +497,29 @@ class Virtualizer {
        return parseInt(indexStr, 10);
      };
      this._measureElement = (node, entry) => {
@@ -20,6 +20,10 @@ index 9eb9b24..d9fec0a 100644
 +        console.log('%c  → measurementsCache[' + index + '] now points to key="' + key + '" (a different, live item!)', 'color: red');
 +        console.log('%c  → prevNode !== node is ' + (prevNode !== node) + ', so the elementsCache swap WILL execute', 'color: red');
 +        console.log('%c  → this will unobserve the REAL element for "' + key + '" and observe this dead node instead', 'color: red');
++        console.log('  [measurementsCache dump]', this.measurementsCache.map(function(m) { return { index: m.index, key: m.key, size: m.size }; }));
++        console.log('  [elementsCache dump]', Array.from(this.elementsCache.entries()).map(function(e) { return { key: e[0], isConnected: e[1].isConnected, dataIndex: e[1].getAttribute('data-index') }; }));
++        console.log('  [dead node]', { dataIndex: node.getAttribute('data-index'), isConnected: false, outerHTML: node.outerHTML.slice(0, 120) });
++        console.log('  [prevNode for "' + key + '"]', prevNode ? { isConnected: prevNode.isConnected, dataIndex: prevNode.getAttribute('data-index'), outerHTML: prevNode.outerHTML.slice(0, 120) } : null);
 +      }
        if (prevNode !== node) {
 +        console.log('[_measureElement] element swap for key="' + key + '"' +
@@ -28,7 +32,7 @@ index 9eb9b24..d9fec0a 100644
          if (prevNode) {
            this.observer.unobserve(prevNode);
          }
-@@ -512,7 +523,11 @@ class Virtualizer {
+@@ -512,7 +527,12 @@ class Virtualizer {
          this.elementsCache.set(key, node);
        }
        if (node.isConnected) {
@@ -38,6 +42,7 @@ index 9eb9b24..d9fec0a 100644
 +        this.resizeItem(index, _size);
 +      } else {
 +        console.log('%c[BUG] skipping resizeItem — node is disconnected — but elementsCache is already corrupted!', 'color: red; font-weight: bold');
++        console.log('  [elementsCache AFTER corruption]', Array.from(this.elementsCache.entries()).map(function(e) { return { key: e[0], isConnected: e[1].isConnected, dataIndex: e[1].getAttribute('data-index') }; }));
        }
      };
      this.resizeItem = (index, size) => {

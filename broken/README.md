@@ -22,18 +22,28 @@ Click "Reset" to restore and try again.
 
 A diagnostic-only patch (`patches/@tanstack+virtual-core+3.13.0.patch`) adds logging inside `_measureElement` without changing the buggy control flow.
 
-After step 3 (Delete A), you'll see:
+After step 3 (Delete A), you'll see something like:
 
 ```
 [BUG] _measureElement called on DISCONNECTED node (data-index=0)
   → measurementsCache[0] now points to key="item-b" (a different, live item!)
   → prevNode !== node is true, so the elementsCache swap WILL execute
   → this will unobserve the REAL element for "item-b" and observe this dead node instead
+  [measurementsCache dump] [{index: 0, key: "item-b", size: 35}, {index: 1, key: "item-c", size: 35}]
+  [elementsCache dump] [{key: "item-b", isConnected: true, dataIndex: "0"}, {key: "item-c", isConnected: true, dataIndex: "1"}]
+  [dead node] {dataIndex: "0", isConnected: false, outerHTML: "<div data-index=\"0\" ...>"}
+  [prevNode for "item-b"] {isConnected: true, dataIndex: "0", outerHTML: "<div data-index=\"0\" ...>"}
 [_measureElement] element swap for key="item-b" (prevNode.isConnected=true, newNode.isConnected=false)
 [BUG] skipping resizeItem — node is disconnected — but elementsCache is already corrupted!
+  [elementsCache AFTER corruption] [{key: "item-b", isConnected: false, dataIndex: "0"}, ...]
 ```
 
-The dead A div (`data-index=0`) is misidentified as B (which just shifted to index 0). The virtualizer unobserves B's real div and observes A's dead div instead. After this, B's ResizeObserver is permanently lost.
+Key things to observe in the cache dumps:
+- `measurementsCache[0]` is B's entry (B shifted to index 0 after A was deleted)
+- `elementsCache` maps `"item-b"` → a **connected** div *before* the swap
+- The dead node (A's old div) has `data-index=0` which collides with B's new index
+- `prevNode` for `"item-b"` is B's **real, connected** div — about to be unobserved
+- After the swap, `elementsCache` maps `"item-b"` → A's **disconnected** div
 
 After step 4 (Expand B), no `[_measureElement]` log appears for B — the observer is dead.
 
