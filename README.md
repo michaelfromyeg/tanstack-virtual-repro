@@ -1,14 +1,16 @@
-# TanStack Virtual v3.13.0 — ResizeObserver Element Hijacking Bug
+# TanStack Virtual — ResizeObserver Element Hijacking Bug
+
+**[Live Demo](https://michaelfromyeg.github.io/tanstack-virtual-repro/)**
 
 ## Bug Summary
 
 When an item is removed from a virtualized list, the removed element's `ResizeObserver` callback can fire with a stale `data-index` that collides with a surviving element's new index. `_measureElement` misidentifies the dead element as the live one, swaps the `elementsCache` entry (unobserving the live element, observing the dead one), and the live element is permanently orphaned from observation. Any subsequent size changes to that element are invisible to the virtualizer.
 
-**Affected version**: `@tanstack/virtual-core` v3.13.0 (and likely earlier versions with the same `_measureElement` logic)
+**Affected version**: `@tanstack/react-virtual@3.13.19` (`@latest` as of February 2025) and likely all earlier versions with the same `_measureElement` logic
 
 ## Repository Structure
 
-- **[`broken/`](./broken/)** — Reproduces the bug using unpatched `@tanstack/react-virtual@3.13.0`
+- **[`broken/`](./broken/)** — Reproduces the bug using unpatched `@tanstack/react-virtual@3.13.19` (`@latest`)
 - **[`fixed/`](./fixed/)** — Same app with a `patch-package` fix applied to `@tanstack/virtual-core`
 
 Each subdirectory is an independent Vite + React + TypeScript app.
@@ -94,4 +96,4 @@ this._measureElement = (node, entry) => {
 };
 ```
 
-The patch is applied in `fixed/patches/@tanstack+virtual-core+3.13.0.patch`.
+The patch is applied in `fixed/patches/`.
